@@ -1,0 +1,222 @@
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Outfit:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700;800&display=swap');
+
+:root {
+  --font-display: 'Cinzel', serif;
+  --font-main: 'Outfit', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+
+  /* Permanent Luxury Dark Theme */
+  --bg-stage: #070712;
+  --bg-radial: radial-gradient(circle at 50% 35%, #181433 0%, #070712 85%);
+  --bg-card: rgba(18, 16, 36, 0.96);
+  --bg-card-inner: rgba(10, 8, 24, 0.95);
+  --text-main: #f1f5f9;
+  --text-muted: #94a3b8;
+  --border-gold: rgba(255, 215, 0, 0.35);
+  --border-neon: rgba(0, 240, 255, 0.35);
+  --border-glass: rgba(255, 255, 255, 0.12);
+
+  --gold-gradient: linear-gradient(135deg, #fff2a6 0%, #ffd700 35%, #ffae19 70%, #d48b00 100%);
+  --neon-gradient: linear-gradient(135deg, #00f0ff 0%, #7928ca 50%, #ff007f 100%);
+  --fire-gradient: linear-gradient(135deg, #ff0844 0%, #ffb199 100%);
+  --emerald-gradient: linear-gradient(135deg, #00f260 0%, #0575e6 100%);
+
+  --shadow-gold: 0 0 30px rgba(255, 215, 0, 0.3);
+  --shadow-neon: 0 0 35px rgba(0, 240, 255, 0.25);
+  --shadow-card: 0 15px 40px rgba(0, 0, 0, 0.6);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html {
+  background-color: #070712;
+  overscroll-behavior-y: none;
+}
+
+body {
+  width: 100%;
+  min-height: 100vh;
+  overflow-x: hidden;
+  background-color: #070712;
+  color: var(--text-main);
+  font-family: var(--font-main);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overscroll-behavior-y: none;
+}
+
+#root {
+  min-height: 100vh;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  background-color: #070712;
+}
+
+/* Prevent auto-zoom on iOS inputs */
+input, select, textarea, button {
+  font-size: 16px;
+  font-family: inherit;
+}
+
+/* Typography Helpers */
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-mono {
+  font-family: var(--font-mono);
+}
+
+.gold-text {
+  background: var(--gold-gradient);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-shadow: 0 0 30px rgba(255, 215, 0, 0.3);
+}
+
+.neon-text {
+  background: var(--neon-gradient);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Keyframe Animations (Hardware-Accelerated) */
+@keyframes pulseGlow {
+  0%, 100% {
+    box-shadow: 0 0 20px rgba(255, 215, 0, 0.3);
+    transform: translateZ(0) scale(1);
+  }
+  50% {
+    box-shadow: 0 0 40px rgba(255, 215, 0, 0.5);
+    transform: translateZ(0) scale(1.015);
+  }
+}
+
+@keyframes spinSlow {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+@keyframes floatBob {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, -6px, 0); }
+}
+
+@keyframes shimmerEffect {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+@keyframes tensionPulse {
+  0%, 100% { transform: translateZ(0) scale(1); }
+  50% { transform: translateZ(0) scale(1.025); }
+}
+
+/* Optimized Card Utility (Hardware accelerated, zero lag on scroll) */
+.glass-panel {
+  background: var(--bg-card);
+  border: 1px solid var(--border-glass);
+  border-radius: 20px;
+  box-shadow: var(--shadow-card);
+  transform: translateZ(0);
+  will-change: transform;
+}
+
+.gold-glow-border {
+  border: 1px solid var(--border-gold);
+  box-shadow: var(--shadow-gold);
+}
+
+.neon-glow-border {
+  border: 1px solid var(--border-neon);
+  box-shadow: var(--shadow-neon);
+}
+
+/* Interactive Button FX */
+.btn-party {
+  font-family: var(--font-main);
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  padding: 0.85rem 1.6rem;
+  border-radius: 14px;
+  border: none;
+  cursor: pointer;
+  min-height: 48px;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  font-size: 1rem;
+  transform: translateZ(0);
+}
+
+.btn-party:hover {
+  transform: translate3d(0, -2px, 0);
+}
+
+.btn-party:active {
+  transform: translate3d(0, 1px, 0);
+}
+
+.btn-party:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.btn-gold {
+  background: var(--gold-gradient);
+  color: #1a1200;
+  box-shadow: 0 8px 20px rgba(255, 215, 0, 0.35);
+}
+
+.btn-gold:hover {
+  box-shadow: 0 12px 28px rgba(255, 215, 0, 0.5);
+}
+
+.btn-neon {
+  background: var(--neon-gradient);
+  color: #ffffff;
+  box-shadow: 0 8px 20px rgba(121, 40, 202, 0.4);
+}
+
+.btn-neon:hover {
+  box-shadow: 0 12px 28px rgba(0, 240, 255, 0.5);
+}
+
+/* Mobile Responsiveness Improvements */
+@media (max-width: 640px) {
+  .glass-panel {
+    border-radius: 16px;
+    padding: 1.2rem 0.9rem !important;
+  }
+
+  .btn-party {
+    padding: 0.8rem 1.2rem;
+    font-size: 0.95rem;
+    width: 100%;
+  }
+}
+
+/* Custom High Performance Scrollbar */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: #070712;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 215, 0, 0.3);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 215, 0, 0.6);
+}

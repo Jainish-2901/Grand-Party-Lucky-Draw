@@ -3,21 +3,28 @@ class SoundEngine {
     constructor() {
         this.ctx = null
         this.isMuted = false // Default to unmuted
-        this.volume = 0.9
+        this.volume = 1.0
 
-        // Auto-unlock AudioContext on the very first user interaction
+        // Auto-unlock AudioContext on any user interaction (click, touch, pointer, key, mousemove, focus)
         if (typeof window !== 'undefined') {
             const unlockAudio = () => {
                 this.init()
-                window.removeEventListener('click', unlockAudio)
-                window.removeEventListener('touchstart', unlockAudio)
-                window.removeEventListener('pointerdown', unlockAudio)
-                window.removeEventListener('keydown', unlockAudio)
+                if (this.ctx && this.ctx.state === 'running') {
+                    window.removeEventListener('click', unlockAudio)
+                    window.removeEventListener('touchstart', unlockAudio)
+                    window.removeEventListener('pointerdown', unlockAudio)
+                    window.removeEventListener('keydown', unlockAudio)
+                    window.removeEventListener('mousemove', unlockAudio)
+                    window.removeEventListener('focus', unlockAudio)
+                }
             }
+
             window.addEventListener('click', unlockAudio, { passive: true })
             window.addEventListener('touchstart', unlockAudio, { passive: true })
             window.addEventListener('pointerdown', unlockAudio, { passive: true })
             window.addEventListener('keydown', unlockAudio, { passive: true })
+            window.addEventListener('mousemove', unlockAudio, { passive: true })
+            window.addEventListener('focus', unlockAudio, { passive: true })
         }
     }
 
@@ -166,7 +173,7 @@ class SoundEngine {
         }
     }
 
-    // 🎊 Party Popper Pop & Confetti Burst
+    // 🎊 Punchy, Realistic Party Popper & Confetti Burst Sound
     playConfettiPop() {
         if (this.isMuted) return
         this.init()
@@ -175,40 +182,97 @@ class SoundEngine {
         try {
             const now = this.ctx.currentTime
 
-            // 1. Initial Explosive Pop Snap
+            // 1. High-Impact Party Popper "POP" Crack
             const popOsc = this.ctx.createOscillator()
             const popGain = this.ctx.createGain()
             popOsc.type = 'sine'
-            popOsc.frequency.setValueAtTime(1400, now)
-            popOsc.frequency.exponentialRampToValueAtTime(80, now + 0.08)
+            popOsc.frequency.setValueAtTime(1100, now)
+            popOsc.frequency.exponentialRampToValueAtTime(50, now + 0.09)
 
-            popGain.gain.setValueAtTime(0.75 * this.volume, now)
-            popGain.gain.exponentialRampToValueAtTime(0.001, now + 0.08)
+            popGain.gain.setValueAtTime(0.9 * this.volume, now)
+            popGain.gain.exponentialRampToValueAtTime(0.001, now + 0.09)
 
             popOsc.connect(popGain)
             popGain.connect(this.ctx.destination)
             popOsc.start(now)
-            popOsc.stop(now + 0.08)
+            popOsc.stop(now + 0.09)
 
-            // 2. High-Frequency Flutter Sparkles
-            const shimmerOffsets = [0.03, 0.07, 0.12, 0.18]
-            shimmerOffsets.forEach((offset, idx) => {
-                const sTime = now + offset
+            // 2. Air Burst / Paper Dispersion Noise Crackle
+            const bufferSize = Math.floor(this.ctx.sampleRate * 0.15)
+            const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate)
+            const output = buffer.getChannelData(0)
+            for (let i = 0; i < bufferSize; i++) {
+                output[i] = (Math.random() * 2 - 1) * Math.exp(-i / (this.ctx.sampleRate * 0.04))
+            }
+
+            const noise = this.ctx.createBufferSource()
+            noise.buffer = buffer
+
+            const filter = this.ctx.createBiquadFilter()
+            filter.type = 'bandpass'
+            filter.frequency.setValueAtTime(3200, now)
+            filter.frequency.exponentialRampToValueAtTime(800, now + 0.15)
+            filter.Q.value = 2.0
+
+            const noiseGain = this.ctx.createGain()
+            noiseGain.gain.setValueAtTime(0.65 * this.volume, now)
+            noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.15)
+
+            noise.connect(filter)
+            filter.connect(noiseGain)
+            noiseGain.connect(this.ctx.destination)
+            noise.start(now)
+
+            // 3. Shimmering Ribbon Flutter Chimes
+            const chimes = [0.03, 0.07, 0.11]
+            chimes.forEach((t, i) => {
+                const sTime = now + t
                 const shimOsc = this.ctx.createOscillator()
                 const shimGain = this.ctx.createGain()
 
                 shimOsc.type = 'sine'
-                shimOsc.frequency.setValueAtTime(2400 + idx * 450, sTime)
-                shimGain.gain.setValueAtTime(0.25 * this.volume, sTime)
-                shimGain.gain.exponentialRampToValueAtTime(0.001, sTime + 0.06)
+                shimOsc.frequency.setValueAtTime(2000 + i * 500, sTime)
+                shimGain.gain.setValueAtTime(0.35 * this.volume, sTime)
+                shimGain.gain.exponentialRampToValueAtTime(0.001, sTime + 0.08)
 
                 shimOsc.connect(shimGain)
                 shimGain.connect(this.ctx.destination)
                 shimOsc.start(sTime)
-                shimOsc.stop(sTime + 0.06)
+                shimOsc.stop(sTime + 0.08)
             })
         } catch (e) {
             console.warn('playConfettiPop error:', e)
+        }
+    }
+
+    // 🎆 Fireworks Rocket Explosion Boom
+    playFireworkBurst() {
+        if (this.isMuted) return
+        this.init()
+        if (!this.ctx) return
+
+        try {
+            const now = this.ctx.currentTime
+
+            // 1. Low Thump Boom
+            const boomOsc = this.ctx.createOscillator()
+            const boomGain = this.ctx.createGain()
+            boomOsc.type = 'sine'
+            boomOsc.frequency.setValueAtTime(350, now)
+            boomOsc.frequency.exponentialRampToValueAtTime(40, now + 0.2)
+
+            boomGain.gain.setValueAtTime(0.75 * this.volume, now)
+            boomGain.gain.exponentialRampToValueAtTime(0.001, now + 0.2)
+
+            boomOsc.connect(boomGain)
+            boomGain.connect(this.ctx.destination)
+            boomOsc.start(now)
+            boomOsc.stop(now + 0.2)
+
+            // 2. Sizzling Sparkles Decay
+            this.playSparkle()
+        } catch (e) {
+            console.warn('playFireworkBurst error:', e)
         }
     }
 
@@ -219,7 +283,6 @@ class SoundEngine {
         if (!this.ctx) return
 
         try {
-            // First confetti popper pop immediately
             this.playConfettiPop()
 
             const notes = [
@@ -239,7 +302,7 @@ class SoundEngine {
                 osc.type = 'triangle'
                 osc.frequency.setValueAtTime(note, now)
 
-                gain.gain.setValueAtTime(0.5 * this.volume, now)
+                gain.gain.setValueAtTime(0.55 * this.volume, now)
                 gain.gain.exponentialRampToValueAtTime(0.001, now + dur)
 
                 osc.connect(gain)
@@ -249,7 +312,6 @@ class SoundEngine {
                 osc.stop(now + dur)
             })
 
-            // Second celebration popper burst during finale hold
             setTimeout(() => {
                 this.playSparkle()
                 this.playConfettiPop()
@@ -265,23 +327,23 @@ class SoundEngine {
         if (!this.ctx) return
 
         try {
-            const freqs = [1200, 1500, 1800, 2400, 3000]
+            const freqs = [1400, 1800, 2200, 2800, 3400]
             freqs.forEach((f, index) => {
-                const now = this.ctx.currentTime + index * 0.08
+                const now = this.ctx.currentTime + index * 0.07
                 const osc = this.ctx.createOscillator()
                 const gain = this.ctx.createGain()
 
                 osc.type = 'sine'
                 osc.frequency.setValueAtTime(f, now)
 
-                gain.gain.setValueAtTime(0.22 * this.volume, now)
-                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3)
+                gain.gain.setValueAtTime(0.28 * this.volume, now)
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25)
 
                 osc.connect(gain)
                 gain.connect(this.ctx.destination)
 
                 osc.start(now)
-                osc.stop(now + 0.3)
+                osc.stop(now + 0.25)
             })
         } catch (e) {
             console.warn('playSparkle error:', e)

@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { sound } from '../utils/audioEngine'
 
 export default function PartyCanvas({ mode = 'ambient' }) {
     const canvasRef = useRef(null)
@@ -45,7 +46,10 @@ export default function PartyCanvas({ mode = 'ambient' }) {
         }
 
         // 2. Confetti initializer (bursts & rain showers)
-        const addConfettiBurst = (count = 80, originX = width / 2, originY = height * 0.3) => {
+        const addConfettiBurst = (count = 80, originX = width / 2, originY = height * 0.3, withSound = false) => {
+            if (withSound) {
+                sound.playConfettiPop()
+            }
             for (let i = 0; i < count; i++) {
                 const angle = Math.random() * Math.PI * 2
                 const speed = Math.random() * 12 + 4
@@ -108,7 +112,7 @@ export default function PartyCanvas({ mode = 'ambient' }) {
 
         if (mode === 'celebration') {
             // Instant massive confetti burst across the entire screen from top to center
-            addConfettiBurst(120, width * 0.2, height * 0.25)
+            addConfettiBurst(120, width * 0.2, height * 0.25, true)
             addConfettiBurst(120, width * 0.8, height * 0.25)
             addConfettiBurst(150, width * 0.5, height * 0.2)
             addConfettiRain(40)
@@ -157,8 +161,8 @@ export default function PartyCanvas({ mode = 'ambient' }) {
                 if (fireworkTimer % 45 === 0) {
                     launchFirework()
                 }
-                if (fireworkTimer % 75 === 0) {
-                    addConfettiBurst(50, Math.random() * width, Math.random() * (height * 0.35))
+                if (fireworkTimer % 90 === 0) {
+                    addConfettiBurst(50, Math.random() * width, Math.random() * (height * 0.35), true)
                 }
 
                 // Update & Render Fireworks
@@ -184,6 +188,7 @@ export default function PartyCanvas({ mode = 'ambient' }) {
 
                         if (fw.y <= fw.targetY || fw.vy >= 0) {
                             fw.exploded = true
+                            sound.playFireworkBurst()
                             addConfettiBurst(70, fw.x, fw.y)
                             fireworks.splice(i, 1)
                         }

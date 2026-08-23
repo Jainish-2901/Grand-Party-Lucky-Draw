@@ -16,11 +16,13 @@ export default function StageControls({ status, roundNumber }) {
     }, [])
 
     const toggleSound = () => {
+        sound.init()
         const muted = sound.toggleMute()
         setIsMuted(muted)
     }
 
     const toggleFullscreen = () => {
+        sound.init()
         sound.playClick()
         if (!document.fullscreenElement) {
             document.documentElement.requestFullscreen().catch(() => {})
@@ -67,14 +69,20 @@ export default function StageControls({ status, roundNumber }) {
             </div>
 
             <div style={styles.rightGroup}>
-                {/* Sound Toggle */}
+                {/* Sound Toggle Button with Clear Audio Status */}
                 <button
                     onClick={toggleSound}
-                    style={styles.iconBtn}
-                    title={isMuted ? 'Unmute Audio' : 'Mute Audio'}
+                    style={{
+                        ...styles.iconBtn,
+                        ...(isMuted ? styles.mutedBtn : styles.activeAudioBtn),
+                    }}
+                    title={isMuted ? 'Click to Enable Stage Audio & Fanfare' : 'Audio Active - Click to Mute'}
                     aria-label="Toggle Audio"
                 >
-                    {isMuted ? '🔇' : '🔊'}
+                    <span style={{ fontSize: '1rem' }}>{isMuted ? '🔇' : '🔊'}</span>
+                    <span className="hide-on-mobile" style={styles.audioLabelText}>
+                        {isMuted ? 'ENABLE AUDIO' : 'AUDIO ON'}
+                    </span>
                 </button>
 
                 {/* Fullscreen Button */}
@@ -84,7 +92,7 @@ export default function StageControls({ status, roundNumber }) {
                     title="Projector Fullscreen"
                     aria-label="Toggle Fullscreen"
                 >
-                    {isFullscreen ? '🗗' : '⛶'}
+                    <span style={{ fontSize: '0.95rem' }}>{isFullscreen ? '🗗' : '⛶'}</span>
                 </button>
             </div>
         </header>
@@ -102,7 +110,7 @@ const styles = {
         justifyContent: 'space-between',
         alignItems: 'center',
         padding: '0.6rem 1rem',
-        background: 'linear-gradient(180deg, rgba(8, 7, 20, 0.92) 0%, rgba(8, 7, 20, 0.4) 100%)',
+        background: 'linear-gradient(180deg, rgba(8, 7, 20, 0.95) 0%, rgba(8, 7, 20, 0.5) 100%)',
         backdropFilter: 'blur(12px)',
         WebkitBackdropFilter: 'blur(12px)',
         zIndex: 100,
@@ -128,9 +136,6 @@ const styles = {
         width: 'auto',
         objectFit: 'contain',
         borderRadius: '4px',
-    },
-    logoIcon: {
-        fontSize: '1rem',
     },
     logoText: {
         fontSize: '0.78rem',
@@ -167,26 +172,45 @@ const styles = {
     rightGroup: {
         display: 'flex',
         alignItems: 'center',
-        gap: '0.35rem',
+        gap: '0.5rem',
     },
     iconBtn: {
         background: 'rgba(255, 255, 255, 0.1)',
         border: '1px solid rgba(255, 255, 255, 0.2)',
         color: '#fff',
-        width: '36px',
+        padding: '0.35rem 0.75rem',
         height: '36px',
         borderRadius: '10px',
         cursor: 'pointer',
-        fontSize: '0.95rem',
-        display: 'flex',
+        fontSize: '0.85rem',
+        display: 'inline-flex',
         alignItems: 'center',
         justifyContent: 'center',
-        padding: 0,
+        gap: '0.35rem',
         touchAction: 'manipulation',
+        transition: 'all 0.2s ease',
+    },
+    activeAudioBtn: {
+        background: 'rgba(0, 240, 255, 0.15)',
+        border: '1px solid rgba(0, 240, 255, 0.4)',
+        color: '#00f0ff',
+    },
+    mutedBtn: {
+        background: 'rgba(255, 51, 102, 0.2)',
+        border: '1px solid rgba(255, 51, 102, 0.5)',
+        color: '#ff6b8b',
+        animation: 'pulseGlow 2s infinite',
+    },
+    audioLabelText: {
+        fontSize: '0.72rem',
+        fontWeight: 800,
+        letterSpacing: '0.5px',
     },
     fullscreenBtn: {
         background: 'linear-gradient(135deg, rgba(0, 240, 255, 0.2), rgba(121, 40, 202, 0.2))',
         borderColor: 'rgba(0, 240, 255, 0.4)',
         color: '#00f0ff',
+        width: '36px',
+        padding: 0,
     },
 }

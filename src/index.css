@@ -191,10 +191,18 @@ input, select, textarea, button {
   box-shadow: 0 12px 28px rgba(0, 240, 255, 0.5);
 }
 
+.hide-on-mobile {
+  display: inline-block;
+}
+
 /* Mobile Responsiveness Improvements */
 @media (max-width: 640px) {
   html {
     font-size: 14.5px;
+  }
+
+  .hide-on-mobile {
+    display: none !important;
   }
 
   .glass-panel {

@@ -7,6 +7,7 @@ import ParticipantsList from '../components/ParticipantsList'
 import LiveStageMonitor from '../components/LiveStageMonitor'
 import ConfirmModal from '../components/ConfirmModal'
 import { sound } from '../utils/audioEngine'
+import FooterCredits from '../components/FooterCredits'
 
 const logoImg = '/logo.png'
 
@@ -233,6 +234,8 @@ export default function AdminPage() {
                         <WinnersLog eventState={eventState} />
                     </div>
                 </div>
+
+                <FooterCredits />
             </main>
         </div>
     )

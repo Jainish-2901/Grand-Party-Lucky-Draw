@@ -7,6 +7,7 @@ import SpinnerWheel from '../components/SpinnerWheel'
 import WinnerReveal from '../components/WinnerReveal'
 import PartyCanvas from '../components/PartyCanvas'
 import StageControls from '../components/StageControls'
+import FooterCredits from '../components/FooterCredits'
 
 export default function PublicPage() {
     const { eventState, loading } = useEventState()
@@ -102,6 +103,9 @@ export default function PublicPage() {
 
             {/* Stage Page Content */}
             {renderStageContent()}
+
+            {/* Subtle Designer & Creator Credit Badge */}
+            <FooterCredits />
         </div>
     )
 }

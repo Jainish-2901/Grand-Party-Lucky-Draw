@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { supabase } from '../supabaseClient'
+import { useCountdown } from '../hooks/useCountdown'
 import RegistrationTimer from './RegistrationTimer'
 import LiveCount from './LiveCount'
 
@@ -14,6 +15,9 @@ export default function LiveStageMonitor({ eventState, onAbsentRespin, isBusy })
     const status = eventState?.status || 'waiting'
     const [winner, setWinner] = useState(null)
     const [mockName, setMockName] = useState('🎲 SHUFFLING...')
+
+    // Real-time spinning countdown for Admin Cockpit
+    const spinSecondsLeft = useCountdown(status === 'spinning' ? eventState?.spin_ends_at : null)
 
     // Fetch winner details when in result_declared
     useEffect(() => {
@@ -31,14 +35,33 @@ export default function LiveStageMonitor({ eventState, onAbsentRespin, isBusy })
         }
     }, [eventState?.current_winner_id])
 
-    // Fast name shuffle simulation for monitor when spinning
+    // Real participant names for monitor when spinning
     useEffect(() => {
         if (status !== 'spinning') return
-        const namesList = ['Rahul S.', 'Priya V.', 'Amit K.', 'Anjali M.', 'Karan T.', 'Sneha R.', 'Vikram P.']
-        const interval = setInterval(() => {
-            setMockName(namesList[Math.floor(Math.random() * namesList.length)])
-        }, 120)
-        return () => clearInterval(interval)
+
+        let active = true
+        let interval = null
+
+        supabase
+            .from('participants')
+            .select('name')
+            .eq('is_disqualified', false)
+            .then(({ data }) => {
+                if (!active) return
+                const namesList = data && data.length > 0 ? data.map((p) => p.name) : []
+                if (namesList.length > 0) {
+                    interval = setInterval(() => {
+                        setMockName(namesList[Math.floor(Math.random() * namesList.length)])
+                    }, 100)
+                } else {
+                    setMockName('🎲 SHUFFLING...')
+                }
+            })
+
+        return () => {
+            active = false
+            if (interval) clearInterval(interval)
+        }
     }, [status])
 
     const renderStageContent = () => {
@@ -79,9 +102,19 @@ export default function LiveStageMonitor({ eventState, onAbsentRespin, isBusy })
                         <div style={styles.spinNameBox}>
                             <span className="font-display" style={styles.spinName}>{mockName}</span>
                         </div>
-                        <p style={{ color: '#ffd700', fontSize: '0.82rem', marginTop: '0.6rem', fontWeight: 700 }}>
-                            ⏱️ 60s countdown active on big screen
-                        </p>
+                        <div style={styles.monitorTimerBox}>
+                            <span style={styles.spinTimerText}>
+                                ⏱️ {spinSecondsLeft}s REMAINING
+                            </span>
+                            <div style={styles.progressBarBg}>
+                                <div
+                                    style={{
+                                        ...styles.progressBarFill,
+                                        width: `${Math.max(0, Math.min(100, (spinSecondsLeft / 60) * 100))}%`,
+                                    }}
+                                />
+                            </div>
+                        </div>
                     </div>
                 )
 
@@ -204,7 +237,7 @@ const styles = {
         background: 'radial-gradient(circle at 50% 30%, #181436 0%, #080712 100%)',
         border: '1.5px solid rgba(255, 215, 0, 0.35)',
         borderRadius: '16px',
-        minHeight: '190px',
+        minHeight: '200px',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -248,12 +281,41 @@ const styles = {
         padding: '0.8rem 1.6rem',
         boxShadow: '0 0 20px rgba(255, 215, 0, 0.25)',
         minWidth: '200px',
+        marginBottom: '0.6rem',
     },
     spinName: {
         fontSize: '1.4rem',
         fontWeight: 900,
         color: '#fff',
         textShadow: '0 0 15px #ffd700',
+    },
+    monitorTimerBox: {
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        gap: '0.35rem',
+        width: '100%',
+        maxWidth: '240px',
+    },
+    spinTimerText: {
+        fontSize: '0.88rem',
+        fontWeight: 900,
+        color: '#ffd700',
+        fontFamily: "'JetBrains Mono', monospace",
+        letterSpacing: '0.5px',
+    },
+    progressBarBg: {
+        width: '100%',
+        height: '4px',
+        background: 'rgba(255, 255, 255, 0.1)',
+        borderRadius: '999px',
+        overflow: 'hidden',
+    },
+    progressBarFill: {
+        height: '100%',
+        background: 'linear-gradient(90deg, #00f0ff, #ffd700, #ff007f)',
+        borderRadius: '999px',
+        transition: 'width 1s linear',
     },
     winnerCard: {
         background: 'linear-gradient(135deg, rgba(255, 215, 0, 0.2), rgba(255, 0, 128, 0.1))',

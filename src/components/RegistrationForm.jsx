@@ -1,8 +1,7 @@
 import { useState, useEffect } from 'react'
 import { supabase } from '../supabaseClient'
 import { sound } from '../utils/audioEngine'
-
-const LOCAL_STORAGE_PROFILES_KEY = 'lucky_draw_device_profiles'
+import { getDeviceProfilesFromCookie, saveDeviceProfilesToCookie } from '../utils/cookieStorage'
 
 export default function RegistrationForm() {
     const [name, setName] = useState('')
@@ -12,29 +11,22 @@ export default function RegistrationForm() {
     const [savedProfiles, setSavedProfiles] = useState([])
     const [activeProfileIndex, setActiveProfileIndex] = useState(0)
 
-    // 1. Load all profiles registered from this device on mount
+    // 1. Load profiles registered from this device from 1-day cookie on mount
     useEffect(() => {
         try {
-            const raw = localStorage.getItem(LOCAL_STORAGE_PROFILES_KEY)
-            if (raw) {
-                const parsed = JSON.parse(raw)
-                if (Array.isArray(parsed) && parsed.length > 0) {
-                    setSavedProfiles(parsed)
-                    setActiveProfileIndex(parsed.length - 1) // default to most recent
-                    setStatus('success')
-                }
+            const profiles = getDeviceProfilesFromCookie()
+            if (Array.isArray(profiles) && profiles.length > 0) {
+                setSavedProfiles(profiles)
+                setActiveProfileIndex(profiles.length - 1) // default to latest ticket
+                setStatus('success')
             }
         } catch (e) {
-            console.warn('Error reading saved profiles:', e)
+            console.warn('Error reading cookie profiles:', e)
         }
     }, [])
 
     const saveProfilesToStorage = (updatedList) => {
-        try {
-            localStorage.setItem(LOCAL_STORAGE_PROFILES_KEY, JSON.stringify(updatedList))
-        } catch (e) {
-            console.warn('Storage save failed:', e)
-        }
+        saveDeviceProfilesToCookie(updatedList)
     }
 
     const handleSubmit = async (e) => {
@@ -47,6 +39,23 @@ export default function RegistrationForm() {
         sound.playClick()
         setStatus('submitting')
         setErrorMsg('')
+
+        // 1. Verify that registration window is actively OPEN and NOT expired
+        const { data: stateData } = await supabase
+            .from('event_state')
+            .select('status, registration_ends_at')
+            .eq('id', 1)
+            .single()
+
+        const isExpired = !stateData || stateData.status !== 'registration_open' || (stateData.registration_ends_at && new Date(stateData.registration_ends_at).getTime() <= Date.now())
+
+        if (isExpired) {
+            setStatus('error')
+            setErrorMsg('⛔ Registration is CLOSED! The timer has expired and tickets are locked.')
+            // Auto transition state if closed
+            supabase.from('event_state').update({ status: 'registration_closed' }).eq('id', 1).then(() => {})
+            return
+        }
 
         const { data, error } = await supabase
             .from('participants')
@@ -273,35 +282,35 @@ const styles = {
         marginBottom: '0.3rem',
     },
     title: {
-        fontSize: 'clamp(1.4rem, 5vw, 1.8rem)',
+        fontSize: 'clamp(1.25rem, 4.2vw, 1.6rem)',
         fontWeight: 800,
         letterSpacing: '0.5px',
         color: 'var(--text-main, #fff)',
-        marginBottom: '0.3rem',
+        marginBottom: '0.25rem',
     },
     subtitle: {
-        fontSize: '0.82rem',
+        fontSize: '0.78rem',
         color: 'var(--text-muted, #94a3b8)',
     },
     form: {
         display: 'flex',
         flexDirection: 'column',
-        gap: '1rem',
+        gap: '0.9rem',
     },
     inputGroup: {
         display: 'flex',
         flexDirection: 'column',
         textAlign: 'left',
-        gap: '0.35rem',
+        gap: '0.3rem',
     },
     label: {
-        fontSize: '0.72rem',
+        fontSize: '0.68rem',
         fontWeight: 800,
         letterSpacing: '1px',
         color: '#ffd700',
     },
     input: {
-        padding: '0.85rem 1rem',
+        padding: '0.75rem 0.9rem',
         fontSize: '16px', // 16px prevents iOS auto-zoom
         borderRadius: '12px',
         border: '1px solid var(--border-glass, rgba(255, 255, 255, 0.15))',
@@ -314,60 +323,60 @@ const styles = {
     },
     submitBtn: {
         width: '100%',
-        marginTop: '0.3rem',
-        padding: '0.95rem',
-        fontSize: '1rem',
+        marginTop: '0.2rem',
+        padding: '0.85rem',
+        fontSize: '0.92rem',
     },
     errorBanner: {
         background: 'rgba(255, 51, 102, 0.15)',
         border: '1px solid rgba(255, 51, 102, 0.4)',
         color: '#ff6b8b',
-        padding: '0.65rem',
+        padding: '0.55rem',
         borderRadius: '10px',
-        fontSize: '0.82rem',
+        fontSize: '0.78rem',
         fontWeight: 600,
     },
     successBadge: {
-        fontSize: '2.8rem',
-        marginBottom: '0.3rem',
+        fontSize: '2.5rem',
+        marginBottom: '0.2rem',
         animation: 'pulseGlow 2s infinite',
     },
     successTitle: {
-        fontSize: 'clamp(1.35rem, 5vw, 1.7rem)',
+        fontSize: 'clamp(1.2rem, 4.5vw, 1.55rem)',
         fontWeight: 900,
-        marginBottom: '0.8rem',
+        marginBottom: '0.7rem',
     },
     profileSwitcherBox: {
         background: 'rgba(255, 255, 255, 0.04)',
         border: '1px solid rgba(255, 255, 255, 0.08)',
         borderRadius: '14px',
-        padding: '0.75rem 0.6rem',
-        marginBottom: '1rem',
+        padding: '0.65rem 0.5rem',
+        marginBottom: '0.8rem',
     },
     profileSwitcherLabel: {
-        fontSize: '0.68rem',
+        fontSize: '0.65rem',
         fontWeight: 800,
         letterSpacing: '1px',
         color: '#94a3b8',
-        marginBottom: '0.5rem',
+        marginBottom: '0.4rem',
     },
     profilePillsRow: {
         display: 'flex',
-        gap: '0.4rem',
+        gap: '0.35rem',
         justifyContent: 'center',
         flexWrap: 'wrap',
     },
     profilePill: {
         display: 'flex',
         alignItems: 'center',
-        gap: '0.35rem',
+        gap: '0.3rem',
         background: 'rgba(255, 255, 255, 0.06)',
         border: '1px solid rgba(255, 255, 255, 0.15)',
         color: '#cbd5e1',
-        padding: '0.35rem 0.75rem',
+        padding: '0.3rem 0.65rem',
         borderRadius: '999px',
         cursor: 'pointer',
-        fontSize: '0.75rem',
+        fontSize: '0.72rem',
         fontWeight: 700,
         transition: 'all 0.2s ease',
         touchAction: 'manipulation',
@@ -379,10 +388,10 @@ const styles = {
         boxShadow: '0 0 12px rgba(255, 215, 0, 0.3)',
     },
     pillIcon: {
-        fontSize: '0.8rem',
+        fontSize: '0.75rem',
     },
     pillName: {
-        maxWidth: '110px',
+        maxWidth: '100px',
         overflow: 'hidden',
         textOverflow: 'ellipsis',
         whiteSpace: 'nowrap',
@@ -391,27 +400,27 @@ const styles = {
         background: 'linear-gradient(135deg, rgba(255, 215, 0, 0.14), rgba(0, 240, 255, 0.08))',
         border: '1.5px dashed rgba(255, 215, 0, 0.5)',
         borderRadius: '16px',
-        padding: '1.1rem 1rem',
-        marginBottom: '1rem',
+        padding: '0.95rem 0.85rem',
+        marginBottom: '0.85rem',
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
-        gap: '0.3rem',
+        gap: '0.25rem',
     },
     ticketHeader: {
-        fontSize: '0.68rem',
+        fontSize: '0.65rem',
         fontWeight: 800,
         letterSpacing: '1.5px',
         color: '#ffd700',
     },
     participantName: {
-        fontSize: '1.3rem',
+        fontSize: '1.15rem',
         fontWeight: 900,
         color: '#fff',
         wordBreak: 'break-word',
     },
     participantEmail: {
-        fontSize: '0.8rem',
+        fontSize: '0.75rem',
         color: '#cbd5e1',
         fontFamily: "'JetBrains Mono', monospace",
         wordBreak: 'break-all',

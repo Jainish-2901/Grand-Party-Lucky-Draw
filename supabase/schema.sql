@@ -19,28 +19,33 @@ create table if not exists event_state (
   registration_ends_at timestamptz,
   spin_ends_at timestamptz,
   current_winner_id uuid references participants(id),
-  round_number int default 1,
-  constraint single_row check (id = 1)
+  round_number int default 1
 );
 
--- insert the one and only row if not exists
-insert into event_state (id, status) values (1, 'waiting')
+-- Seed single row if missing
+insert into event_state (id, status, round_number)
+values (1, 'waiting', 1)
 on conflict (id) do nothing;
 
 -- ============================================
--- 3. WINNERS LOG (history)
+-- 3. WINNERS_LOG TABLE
 -- ============================================
 create table if not exists winners_log (
   id uuid primary key default gen_random_uuid(),
   participant_id uuid references participants(id),
-  round_number int,
-  outcome text check (outcome in ('confirmed', 'absent')),
-  created_at timestamptz default now()
+  round_number int not null,
+  outcome text not null, -- 'confirmed' | 'absent'
+  declared_at timestamptz default now()
 );
 
 -- ============================================
--- 4. ENABLE ROW LEVEL SECURITY
+-- 4. REALTIME PUBLICATION
 -- ============================================
+alter publication supabase_realtime add table event_state;
+alter publication supabase_realtime add table participants;
+alter publication supabase_realtime add table winners_log;
+
+-- Enable RLS
 alter table participants enable row level security;
 alter table event_state enable row level security;
 alter table winners_log enable row level security;
@@ -59,12 +64,14 @@ create policy "Public can register during open window"
 on participants for insert
 with check (
   (select status from event_state where event_state.id = 1) = 'registration_open'
+  and (select registration_ends_at from event_state where event_state.id = 1) > now()
 );
 
 drop policy if exists "Admin can update participants" on participants;
-create policy "Admin can update participants"
+drop policy if exists "Allow update participants" on participants;
+create policy "Allow update participants"
 on participants for update
-using (auth.role() = 'authenticated');
+using (true);
 
 -- ============================================
 -- 6. POLICIES: event_state
@@ -76,9 +83,10 @@ on event_state for select
 using (true);
 
 drop policy if exists "Admin can update event state" on event_state;
-create policy "Admin can update event state"
+drop policy if exists "Allow event_state update" on event_state;
+create policy "Allow event_state update"
 on event_state for update
-using (auth.role() = 'authenticated');
+using (true);
 
 -- ============================================
 -- 7. POLICIES: winners_log
@@ -90,13 +98,16 @@ on winners_log for select
 using (true);
 
 drop policy if exists "Admin can insert winners log" on winners_log;
-create policy "Admin can insert winners log"
+drop policy if exists "Allow insert winners log" on winners_log;
+create policy "Allow insert winners log"
 on winners_log for insert
-with check (auth.role() = 'authenticated');
+with check (true);
 
 -- ============================================
 -- 8. RPC FUNCTION: pick_winner (Fixed Ambiguity)
 -- ============================================
+drop function if exists pick_winner();
+
 create or replace function pick_winner()
 returns jsonb
 language plpgsql
@@ -134,6 +145,8 @@ $$;
 -- ============================================
 -- 9. RPC FUNCTION: mark_absent_and_respin (Fixed Ambiguity)
 -- ============================================
+drop function if exists mark_absent_and_respin();
+
 create or replace function mark_absent_and_respin()
 returns jsonb
 language plpgsql
@@ -171,6 +184,8 @@ $$;
 -- ============================================
 -- 10. RPC FUNCTION: confirm_winner
 -- ============================================
+drop function if exists confirm_winner();
+
 create or replace function confirm_winner()
 returns void
 language plpgsql

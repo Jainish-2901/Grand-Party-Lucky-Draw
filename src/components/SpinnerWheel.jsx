@@ -68,17 +68,16 @@ export default function SpinnerWheel({ spinEndsAt }) {
         prevSecondsRef.current = secondsLeft
     }, [secondsLeft])
 
-    // 4. Auto Winner Reveal ONLY after the countdown has actively run and reached 0
+    // 4. Auto Winner Reveal when the 60s countdown reaches 0
     useEffect(() => {
-        if (spinEndsAt && hasStartedCountdownRef.current && secondsLeft <= 0 && !hasRevealedRef.current) {
+        if (spinEndsAt && secondsLeft <= 0 && !hasRevealedRef.current) {
             hasRevealedRef.current = true
-            const autoDeclare = async () => {
-                await supabase
-                    .from('event_state')
-                    .update({ status: 'result_declared' })
-                    .eq('id', 1)
-            }
-            autoDeclare()
+            supabase
+                .from('event_state')
+                .update({ status: 'result_declared' })
+                .eq('id', 1)
+                .then(() => {})
+                .catch(() => {})
         }
     }, [secondsLeft, spinEndsAt])
 
@@ -203,12 +202,12 @@ const styles = {
         textAlign: 'left',
     },
     title: {
-        fontSize: 'clamp(1.4rem, 4.5vw, 2.2rem)',
+        fontSize: 'clamp(1.25rem, 4vw, 2rem)',
         fontWeight: 900,
         margin: 0,
     },
     subtitle: {
-        fontSize: '0.75rem',
+        fontSize: '0.7rem',
         fontWeight: 700,
         letterSpacing: '1.5px',
         color: '#00f0ff',
@@ -219,10 +218,10 @@ const styles = {
         background: 'linear-gradient(180deg, #090818 0%, #15132d 50%, #090818 100%)',
         border: '2px solid rgba(255, 215, 0, 0.5)',
         borderRadius: '16px',
-        padding: '2rem 1.2rem',
+        padding: '1.6rem 1rem',
         boxShadow: 'inset 0 10px 30px rgba(0,0,0,0.9), 0 10px 30px rgba(0,0,0,0.6)',
         overflow: 'hidden',
-        minHeight: '140px',
+        minHeight: '130px',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -239,22 +238,22 @@ const styles = {
     laserPointerLeft: {
         position: 'absolute',
         left: '8px',
-        fontSize: '1.2rem',
+        fontSize: '1.1rem',
         color: '#ff007f',
     },
     laserPointerRight: {
         position: 'absolute',
         right: '8px',
-        fontSize: '1.2rem',
+        fontSize: '1.1rem',
         color: '#ff007f',
     },
     nameContainer: {
         width: '100%',
         overflow: 'hidden',
-        padding: '0 1rem',
+        padding: '0 0.8rem',
     },
     nameText: {
-        fontSize: 'clamp(1.8rem, 6vw, 3.8rem)',
+        fontSize: 'clamp(1.5rem, 5.2vw, 3.4rem)',
         fontWeight: 900,
         color: '#ffffff',
         textShadow: '0 0 25px rgba(255, 215, 0, 0.8), 0 3px 8px rgba(0,0,0,0.9)',

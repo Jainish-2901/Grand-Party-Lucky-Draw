@@ -1,10 +1,12 @@
 import { useEffect, useRef } from 'react'
+import { supabase } from '../supabaseClient'
 import { useCountdown } from '../hooks/useCountdown'
 import { sound } from '../utils/audioEngine'
 
 export default function RegistrationTimer({ endsAt }) {
     const secondsLeft = useCountdown(endsAt)
     const prevSecRef = useRef(secondsLeft)
+    const hasClosedRef = useRef(false)
 
     const minutes = Math.floor(secondsLeft / 60)
     const seconds = secondsLeft % 60
@@ -15,6 +17,19 @@ export default function RegistrationTimer({ endsAt }) {
         }
         prevSecRef.current = secondsLeft
     }, [secondsLeft])
+
+    // Auto close registration when timer reaches 0
+    useEffect(() => {
+        if (endsAt && secondsLeft <= 0 && !hasClosedRef.current) {
+            hasClosedRef.current = true
+            supabase
+                .from('event_state')
+                .update({ status: 'registration_closed' })
+                .eq('id', 1)
+                .then(() => {})
+                .catch(() => {})
+        }
+    }, [secondsLeft, endsAt])
 
     const isUrgent = secondsLeft > 0 && secondsLeft <= 30
 

@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { supabase } from '../supabaseClient'
 import { useEventState } from '../hooks/useEventState'
+import { useCountdown } from '../hooks/useCountdown'
 import AdminControls from '../components/AdminControls'
 import WinnersLog from '../components/WinnersLog'
 import ParticipantsList from '../components/ParticipantsList'
@@ -28,6 +29,42 @@ export default function AdminPage() {
     })
 
     const { eventState } = useEventState()
+
+    // 60s Spin Countdown supervisor on Admin cockpit (Auto-declares winner in DB when countdown hits 0)
+    const spinSecondsLeft = useCountdown(eventState?.status === 'spinning' ? eventState?.spin_ends_at : null)
+
+    useEffect(() => {
+        if (eventState?.status === 'spinning' && spinSecondsLeft === 0 && eventState?.spin_ends_at) {
+            const end = new Date(eventState.spin_ends_at).getTime()
+            if (Date.now() >= end - 500) {
+                supabase
+                    .from('event_state')
+                    .update({ status: 'result_declared' })
+                    .eq('id', 1)
+                    .then(({ error }) => {
+                        if (error) console.error('Error auto-declaring winner:', error.message)
+                    })
+            }
+        }
+    }, [eventState?.status, spinSecondsLeft, eventState?.spin_ends_at])
+
+    // Registration Timer supervisor on Admin cockpit (Auto-locks registration in DB when timer hits 0)
+    const regSecondsLeft = useCountdown(eventState?.status === 'registration_open' ? eventState?.registration_ends_at : null)
+
+    useEffect(() => {
+        if (eventState?.status === 'registration_open' && regSecondsLeft === 0 && eventState?.registration_ends_at) {
+            const end = new Date(eventState.registration_ends_at).getTime()
+            if (Date.now() >= end - 500) {
+                supabase
+                    .from('event_state')
+                    .update({ status: 'registration_closed' })
+                    .eq('id', 1)
+                    .then(({ error }) => {
+                        if (error) console.error('Error auto-closing registration:', error.message)
+                    })
+            }
+        }
+    }, [eventState?.status, regSecondsLeft, eventState?.registration_ends_at])
 
     useEffect(() => {
         supabase.auth.getSession().then(({ data }) => setSession(data.session))

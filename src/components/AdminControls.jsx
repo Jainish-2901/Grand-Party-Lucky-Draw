@@ -43,16 +43,15 @@ export default function AdminControls({ eventState, onAbsentRespinTrigger }) {
         }
     }
 
-    // --- Action 1: Start Registration ---
+    // --- Action 1: Start Registration (Manual Host Control) ---
     const executeStartRegistration = async () => {
         setBusy(true)
-        const endsAt = new Date(Date.now() + 5 * 60 * 1000).toISOString() // 5 min
         const { error } = await supabase
             .from('event_state')
-            .update({ status: 'registration_open', registration_ends_at: endsAt })
+            .update({ status: 'registration_open', registration_ends_at: null })
             .eq('id', 1)
         if (error) alert(error.message)
-        else showFeedback('🟢 Registration opened for 5 minutes!')
+        else showFeedback('🟢 Registration opened! Guests can now scan and register.')
         setBusy(false)
     }
 
@@ -226,13 +225,13 @@ export default function AdminControls({ eventState, onAbsentRespinTrigger }) {
                     onClick={() =>
                         openConfirm(
                             'Open Registration?',
-                            'This will unlock the registration form on the public screen for 5 minutes.',
+                            'This will unlock the registration form so guests can scan QR and register their tickets. When ready, click Step 2 to manually lock.',
                             executeStartRegistration
                         )
                     }
                 >
                     <span style={styles.btnStepNum}>STEP 1</span>
-                    <span style={styles.btnTitle}>🟢 Open Registration (5 min)</span>
+                    <span style={styles.btnTitle}>🟢 Open Registration</span>
                     <span style={styles.btnDesc}>Allows guests to fill name & email</span>
                 </button>
 

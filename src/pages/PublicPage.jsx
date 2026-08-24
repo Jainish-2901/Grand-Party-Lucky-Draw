@@ -1,7 +1,6 @@
 import { useEventState } from '../hooks/useEventState'
 import WaitingScreen from '../components/WaitingScreen'
 import RegistrationForm from '../components/RegistrationForm'
-import RegistrationTimer from '../components/RegistrationTimer'
 import LiveCount from '../components/LiveCount'
 import SpinnerWheel from '../components/SpinnerWheel'
 import WinnerReveal from '../components/WinnerReveal'
@@ -46,7 +45,6 @@ export default function PublicPage() {
             case 'registration_open':
                 return (
                     <div style={stageCenterStyle}>
-                        <RegistrationTimer endsAt={eventState.registration_ends_at} />
                         <RegistrationForm />
                         <div style={{ marginTop: '1.5rem' }}>
                             <LiveCount />

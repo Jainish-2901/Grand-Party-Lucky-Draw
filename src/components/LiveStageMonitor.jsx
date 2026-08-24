@@ -1,7 +1,6 @@
 import { useState, useEffect } from 'react'
 import { supabase } from '../supabaseClient'
 import { useCountdown } from '../hooks/useCountdown'
-import RegistrationTimer from './RegistrationTimer'
 import LiveCount from './LiveCount'
 
 function maskEmail(email) {
@@ -79,8 +78,11 @@ export default function LiveStageMonitor({ eventState, onAbsentRespin, isBusy })
             case 'registration_open':
                 return (
                     <div style={styles.contentBox}>
-                        <RegistrationTimer endsAt={eventState.registration_ends_at} />
-                        <h4 style={{ color: '#00f0ff', margin: '0.2rem 0', fontSize: '0.95rem' }}>GUESTS ENTERING TICKETS</h4>
+                        <div style={{ fontSize: '2rem', marginBottom: '0.2rem' }}>🟢</div>
+                        <h4 className="font-display" style={{ color: '#00f0ff', margin: '0.2rem 0', fontSize: '1.05rem' }}>
+                            LIVE REGISTRATION OPEN
+                        </h4>
+                        <p style={styles.contentDesc}>Guests scanning QR and entering tickets into drum.</p>
                         <div style={{ marginTop: '0.4rem' }}><LiveCount /></div>
                     </div>
                 )

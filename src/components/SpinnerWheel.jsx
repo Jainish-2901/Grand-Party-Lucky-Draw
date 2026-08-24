@@ -137,7 +137,7 @@ export default function SpinnerWheel({ spinEndsAt }) {
                         <div
                             style={{
                                 ...styles.suspenseProgress,
-                                width: `${Math.max(0, Math.min(100, (secondsLeft / 60) * 100))}%`,
+                                width: `${Math.max(0, Math.min(100, (secondsLeft / 30) * 100))}%`,
                             }}
                         />
                     </div>

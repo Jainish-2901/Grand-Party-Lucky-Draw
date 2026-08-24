@@ -103,7 +103,7 @@ export default function AdminPage() {
         setConfirmModal({
             isOpen: true,
             title: 'Mark Absent & Re-Spin?',
-            message: 'This will record the current winner as ABSENT in history, disqualify them from the drum, and immediately start a 60s spin for a new winner.',
+            message: 'This will record the current winner as ABSENT in history, disqualify them from the drum, and immediately start a 30s spin for a new winner.',
             confirmText: 'Yes, Mark Absent & Spin',
             isDanger: true,
             action: async () => {
@@ -136,8 +136,8 @@ export default function AdminPage() {
                     // Mark new winner
                     await supabase.from('participants').update({ has_won: true }).eq('id', newWinner.id)
 
-                    // 4. Update event_state to spinning with 60s countdown
-                    const spinEndsAt = new Date(Date.now() + 60 * 1000).toISOString()
+                    // 4. Update event_state to spinning with 30s countdown
+                    const spinEndsAt = new Date(Date.now() + 30 * 1000).toISOString()
                     await supabase.from('event_state').update({
                         current_winner_id: newWinner.id,
                         round_number: currentRound + 1,

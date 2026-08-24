@@ -110,7 +110,7 @@ export default function LiveStageMonitor({ eventState, onAbsentRespin, isBusy })
                                 <div
                                     style={{
                                         ...styles.progressBarFill,
-                                        width: `${Math.max(0, Math.min(100, (spinSecondsLeft / 60) * 100))}%`,
+                                        width: `${Math.max(0, Math.min(100, (spinSecondsLeft / 30) * 100))}%`,
                                     }}
                                 />
                             </div>

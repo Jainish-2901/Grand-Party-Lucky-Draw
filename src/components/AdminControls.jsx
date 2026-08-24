@@ -95,13 +95,13 @@ export default function AdminControls({ eventState, onAbsentRespinTrigger }) {
             await supabase.from('event_state').update({ current_winner_id: winner.id }).eq('id', 1)
         }
 
-        const spinEndsAt = new Date(Date.now() + 60 * 1000).toISOString() // 60s
+        const spinEndsAt = new Date(Date.now() + 30 * 1000).toISOString() // 30s
         await supabase
             .from('event_state')
             .update({ status: 'spinning', spin_ends_at: spinEndsAt })
             .eq('id', 1)
 
-        showFeedback('🎰 Spinning drum rolling! Will auto-reveal winner in 60s.')
+        showFeedback('🎰 Spinning drum rolling! Will auto-reveal winner in 30s.')
         setBusy(false)
     }
 
@@ -142,7 +142,7 @@ export default function AdminControls({ eventState, onAbsentRespinTrigger }) {
             const winner = eligible[Math.floor(Math.random() * eligible.length)]
             await supabase.from('participants').update({ has_won: true }).eq('id', winner.id)
 
-            const spinEndsAt = new Date(Date.now() + 60 * 1000).toISOString()
+            const spinEndsAt = new Date(Date.now() + 30 * 1000).toISOString()
             await supabase.from('event_state').update({
                 current_winner_id: winner.id,
                 round_number: currentRound + 1,
@@ -150,7 +150,7 @@ export default function AdminControls({ eventState, onAbsentRespinTrigger }) {
                 spin_ends_at: spinEndsAt,
             }).eq('id', 1)
 
-            showFeedback('🔁 Previous winner marked absent in history! Rolling new 60s spin.')
+            showFeedback('🔁 Previous winner marked absent in history! Rolling new 30s spin.')
         } else {
             alert('No eligible participants remaining in the drum!')
         }
@@ -267,14 +267,14 @@ export default function AdminControls({ eventState, onAbsentRespinTrigger }) {
                     onClick={() =>
                         openConfirm(
                             'Start Spin Wheel?',
-                            'The drum will shuffle for 60 seconds with sound and then automatically reveal the grand winner on screen!',
+                            'The drum will shuffle for 30 seconds with sound and then automatically reveal the grand winner on screen!',
                             executeStartSpin
                         )
                     }
                 >
                     <span style={styles.btnStepNum}>STEP 3</span>
                     <span style={styles.btnTitle}>🎰 Start Spin (Auto Reveal)</span>
-                    <span style={styles.btnDesc}>60s spin + automatic fireworks reveal</span>
+                    <span style={styles.btnDesc}>30s spin + automatic fireworks reveal</span>
                 </button>
             </div>
 
@@ -290,7 +290,7 @@ export default function AdminControls({ eventState, onAbsentRespinTrigger }) {
                     onClick={() =>
                         openConfirm(
                             'Mark Absent & Re-Spin?',
-                            'This will disqualify the current winner, remove them from winning, and immediately start a new 60s spin.',
+                            'This will disqualify the current winner, remove them from winning, and immediately start a new 30s spin.',
                             executeMarkAbsentRespin,
                             true,
                             'Yes, Re-Spin Now'

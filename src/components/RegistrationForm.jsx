@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { supabase } from '../supabaseClient'
 import { sound } from '../utils/audioEngine'
+import { getDeviceFingerprint } from '../utils/fingerprint'
 
 const LOCAL_STORAGE_PASS_KEY = 'lucky_draw_registered_pass'
 
@@ -11,23 +12,52 @@ export default function RegistrationForm() {
     const [errorMsg, setErrorMsg] = useState('')
     const [registeredPass, setRegisteredPass] = useState(null)
 
-    // 1. Check if this device already registered a ticket
+    // 1. Check if this device already registered a ticket (LocalStorage + Device Fingerprint for Incognito)
     useEffect(() => {
-        try {
-            // Clean up any legacy multi-profile cookies
-            document.cookie = 'lucky_draw_device_profiles=; max-age=0; path=/; SameSite=Lax'
-            localStorage.removeItem('lucky_draw_device_profiles')
+        let active = true
 
-            const raw = localStorage.getItem(LOCAL_STORAGE_PASS_KEY)
-            if (raw) {
-                const parsed = JSON.parse(raw)
-                if (parsed && parsed.name && parsed.email) {
-                    setRegisteredPass(parsed)
+        const checkDeviceRegistration = async () => {
+            try {
+                // A. Check localStorage first
+                const raw = localStorage.getItem(LOCAL_STORAGE_PASS_KEY)
+                if (raw) {
+                    const parsed = JSON.parse(raw)
+                    if (parsed && parsed.name && parsed.email) {
+                        setRegisteredPass(parsed)
+                        setStatus('success')
+                        return
+                    }
+                }
+
+                // B. If in Incognito (localStorage empty), query DB by Hardware Device Fingerprint
+                const deviceId = await getDeviceFingerprint()
+                if (!active || !deviceId) return
+
+                const { data } = await supabase
+                    .from('participants')
+                    .select('id, name, email, registered_at')
+                    .eq('device_id', deviceId)
+                    .maybeSingle()
+
+                if (data && active) {
+                    const passData = {
+                        name: data.name,
+                        email: data.email,
+                        id: data.id,
+                        registeredAt: data.registered_at,
+                    }
+                    setRegisteredPass(passData)
                     setStatus('success')
                 }
+            } catch (e) {
+                console.warn('Error checking device registration:', e)
             }
-        } catch (e) {
-            console.warn('Error reading registered pass:', e)
+        }
+
+        checkDeviceRegistration()
+
+        return () => {
+            active = false
         }
     }, [])
 
@@ -42,43 +72,73 @@ export default function RegistrationForm() {
         setStatus('submitting')
         setErrorMsg('')
 
-        // 1. Verify that registration window is actively OPEN and NOT expired
+        // 1. Verify that registration is actively OPEN (controlled manually by host)
         const { data: stateData } = await supabase
             .from('event_state')
-            .select('status, registration_ends_at')
+            .select('status')
             .eq('id', 1)
             .single()
 
-        const isExpired = !stateData || stateData.status !== 'registration_open' || (stateData.registration_ends_at && new Date(stateData.registration_ends_at).getTime() <= Date.now())
+        const isClosed = !stateData || stateData.status !== 'registration_open'
 
-        if (isExpired) {
+        if (isClosed) {
             setStatus('error')
-            setErrorMsg('⛔ Registration is CLOSED! The timer has expired and tickets are locked.')
-            supabase.from('event_state').update({ status: 'registration_closed' }).eq('id', 1).then(() => {})
+            setErrorMsg('⛔ Registration is CLOSED! Tickets have been locked for the spin.')
             return
         }
 
-        const { data, error } = await supabase
+        // 2. Hardware Device Fingerprint Check (Blocks Incognito duplicate registration from same phone)
+        let deviceId = null
+        try {
+            deviceId = await getDeviceFingerprint()
+            if (deviceId) {
+                const { data: existingDevice } = await supabase
+                    .from('participants')
+                    .select('id, name, email')
+                    .eq('device_id', deviceId)
+                    .maybeSingle()
+
+                if (existingDevice) {
+                    setStatus('error')
+                    setErrorMsg('⛔ This device has already registered a lucky ticket! Only 1 entry per device is permitted (Incognito entries are blocked).')
+                    return
+                }
+            }
+        } catch (e) {
+            console.warn('Device fingerprint check skipped:', e)
+        }
+
+        // 3. Insert new participant (with device_id if available)
+        const insertPayload = { name: cleanName, email: cleanEmail }
+        if (deviceId) insertPayload.device_id = deviceId
+
+        let { data, error } = await supabase
             .from('participants')
-            .insert([{ name: cleanName, email: cleanEmail }])
+            .insert([insertPayload])
             .select()
 
+        // Fallback: If device_id column does not exist in DB yet, insert without device_id
+        if (error && (error.code === 'PGRST204' || error.message?.includes('device_id') || error.code === '42703')) {
+            const retryRes = await supabase
+                .from('participants')
+                .insert([{ name: cleanName, email: cleanEmail }])
+                .select()
+            data = retryRes.data
+            error = retryRes.error
+        }
+
         if (error) {
-            if (error.code === '23505') {
-                // Email is already registered in database
-                const passData = {
-                    name: cleanName,
-                    email: cleanEmail,
-                    registeredAt: new Date().toISOString(),
-                }
-                setRegisteredPass(passData)
-                try {
-                    localStorage.setItem(LOCAL_STORAGE_PASS_KEY, JSON.stringify(passData))
-                } catch (_) {}
-                setStatus('success')
+            console.error('Registration insert error:', error)
+            if (error.code === '23505' || error.message?.includes('unique') || error.message?.includes('duplicate')) {
+                // Email is already registered in database - STRICT REJECTION
+                setStatus('error')
+                setErrorMsg('⚠️ This email address is already registered in the lucky draw! Each person can only enter once.')
+            } else if (error.code === '42501' || error.message?.includes('policy') || error.message?.includes('row-level')) {
+                setStatus('error')
+                setErrorMsg('⛔ Registration is not open yet or host has locked tickets.')
             } else {
                 setStatus('error')
-                setErrorMsg('Registration is currently closed or a connection error occurred.')
+                setErrorMsg(`Registration failed: ${error.message || 'Please try again.'}`)
             }
         } else {
             sound.playSparkle()

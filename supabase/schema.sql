@@ -5,10 +5,14 @@ create table if not exists participants (
   id uuid primary key default gen_random_uuid(),
   name text not null,
   email text not null unique,
+  device_id text,
   registered_at timestamptz default now(),
   has_won boolean default false,
   is_disqualified boolean default false
 );
+
+-- Migration for existing databases
+alter table participants add column if not exists device_id text;
 
 -- ============================================
 -- 2. EVENT_STATE TABLE (single row)
@@ -64,7 +68,6 @@ create policy "Public can register during open window"
 on participants for insert
 with check (
   (select status from event_state where event_state.id = 1) = 'registration_open'
-  and (select registration_ends_at from event_state where event_state.id = 1) > now()
 );
 
 drop policy if exists "Admin can update participants" on participants;

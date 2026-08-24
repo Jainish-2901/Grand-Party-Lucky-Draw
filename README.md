@@ -2,7 +2,8 @@
 
 A luxury, cinema-grade, real-time Lucky Draw & Jackpot web application built for live parties, freshers welcomes, corporate annual galas, weddings, and high-energy stage events.
 
-🌐 **Live Demo / Production**: [https://freshers-lucky-draw.vercel.app/](https://freshers-lucky-draw.vercel.app/)
+🌐 **Official Live URL**: [https://luckydraw.codebuilders.co.in/](https://luckydraw.codebuilders.co.in/)  
+⚡ **Vercel Mirror**: [https://freshers-lucky-draw.vercel.app/](https://freshers-lucky-draw.vercel.app/)
 
 ---
 
@@ -28,7 +29,7 @@ A luxury, cinema-grade, real-time Lucky Draw & Jackpot web application built for
 - **📱 Zero Overflow Winner Plaque**: Fluid responsive text containment (`overflowWrap: anywhere`) ensures names and emails never break out of the card container on any device.
 - **Dynamic Stage Modes**:
   - `waiting`: Welcome stage, VIP crown animation, attendee counter, and registration QR code.
-  - `registration_open`: Live countdown clock & mobile ticket entry window.
+  - `registration_open`: Live mobile ticket entry window with live attendee count.
   - `registration_closed`: Locked ticket drum state freezing all entries.
   - `spinning`: 30-second live drum shuffle with decelerating sound ticks.
   - `result_declared`: Grand VIP winner plaque, victory fanfare, continuous confetti rain, and fireworks.
@@ -39,7 +40,7 @@ A luxury, cinema-grade, real-time Lucky Draw & Jackpot web application built for
 - **Widescreen 2-Column Dashboard**: Side-by-side operations on laptops & desktop screens with single-column responsive stacking on mobile phones.
 - **📺 Live Embedded Stage Monitor**: Real-time mirror view of the public stage screen with a synchronized spinning progress bar.
 - **🎯 3-Step Guided Workflow**:
-  - **Step 1**: Open Registration (5 min) with live timer.
+  - **Step 1**: Open Registration (manual host control).
   - **Step 2**: Lock Registration to freeze entries before spin.
   - **Step 3**: Start 30s Spin Wheel with automatic winner reveal.
 - **🔁 Absentee Re-Spin & Audit History**: If the chosen winner is not present in the venue, 1-click records them as `ABSENT` in `winners_log`, disqualifies them from the drum, and immediately initiates a new 30s spin.
@@ -119,6 +120,15 @@ npm run dev
 - 📸 **Instagram**: [https://www.instagram.com/dabgar_jainish_2901/](https://www.instagram.com/dabgar_jainish_2901/)
 - 🐙 **GitHub**: [https://github.com/Jainish-2901](https://github.com/Jainish-2901)
 - ✉️ **Email**: [jainishdabgar2901@gmail.com](mailto:jainishdabgar2901@gmail.com)
+
+---
+
+## 🚀 Community Partner
+
+**CodeBuilders Community**
+- 🌐 **Website**: [https://www.codebuilders.co.in/](https://www.codebuilders.co.in/)
+- 💼 **LinkedIn**: [https://www.linkedin.com/in/code-builders-bca-74b131355](https://www.linkedin.com/in/code-builders-bca-74b131355)
+- 📸 **Instagram**: [https://www.instagram.com/codebuilders.bca](https://www.instagram.com/codebuilders.bca)
 
 ---
 
